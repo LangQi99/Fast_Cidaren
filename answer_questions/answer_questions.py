@@ -508,7 +508,89 @@ def complete_spelling(public_info):
     return None
 
 
-def answer(public_info, mode):
+def random_answer(public_info, mode):
+    """Build a random answer using the response format expected by each question type."""
+    exam = public_info.exam if isinstance(public_info.exam, dict) else {}
+    options = [option for option in exam.get('options') or [] if isinstance(option, dict)]
+    contents = [
+        option['content'] for option in options
+        if isinstance(option.get('content'), str)
+    ]
+
+    if mode == 31:
+        remarks = (exam.get('stem') or {}).get('remark') or []
+        if isinstance(remarks, list) and contents:
+            return {
+                item['relation']: random.randrange(len(contents))
+                for item in remarks
+                if isinstance(item, dict) and item.get('relation') is not None
+            }
+        return {}
+
+    if mode == 32:
+        content = (exam.get('stem') or {}).get('content', '')
+        _, slot_count = _template_slots(content)
+        if contents:
+            return ','.join(random.choice(contents) for _ in range(max(1, slot_count)))
+        return ''
+
+    if mode in (41, 42, 43, 44) and options:
+        option = random.choice(options)
+        tag = option.get('answer_tag')
+        sub_options = option.get('sub_options') or []
+        if isinstance(tag, str):
+            if sub_options:
+                sub_option = random.choice(sub_options)
+                return tag + str(sub_option.get('answer_tag', '0'))
+            return tag + '0'
+        return tag if tag is not None else options.index(option)
+
+    if mode in (51, 52, 53, 54):
+        word_list = [word for word in (getattr(public_info, 'word_list', None) or []) if isinstance(word, str)]
+        tip = str(exam.get('w_tip') or '').lower()
+        word_len = exam.get('w_lens') or []
+        expected_length = word_len[0] if word_len else exam.get('w_len')
+        candidates = [
+            word for word in word_list
+            if word.lower().startswith(tip)
+            and (not expected_length or len(word) == int(expected_length))
+        ]
+        if candidates:
+            return random.choice(candidates)
+        if contents:
+            return str(random.choice(contents))
+        return random.choice(word_list) if word_list else ''
+
+    if mode == 73:
+        content = ((exam.get('stem') or {}).get('content') or '')
+        tips = re.findall(r'\{(\w+)\}', content)
+        word_lens = exam.get('w_lens') or []
+        pool = [
+            word for word in (getattr(public_info, 'word_list', None) or [])
+            if isinstance(word, str)
+        ] or [str(item) for item in contents]
+        answers = []
+        for index, tip in enumerate(tips):
+            expected_length = word_lens[index] if index < len(word_lens) else None
+            candidates = [
+                word for word in pool
+                if word.lower().startswith(tip.lower())
+                and (not expected_length or len(word) == int(expected_length))
+            ]
+            answers.append(random.choice(candidates or pool) if pool else '')
+        if not answers and pool:
+            answers.append(random.choice(pool))
+        return json.dumps(answers)
+
+    if mode in (11, 13, 15, 16, 17, 18, 21, 22):
+        return random.randrange(len(options)) if options else 0
+    if options:
+        option = random.choice(options)
+        return option.get('answer_tag', options.index(option))
+    return 0
+
+
+def answer(public_info, mode, random_mode=False):
     '''
     15 看词选义（一星）
     16 看词选义（二星）
@@ -517,6 +599,8 @@ def answer(public_info, mode):
     :param mode: 题型编号
     :return:
     '''
+    if random_mode:
+        return random_answer(public_info, mode)
     if mode == 11:
         option = word_form_mean(public_info)
     elif mode == 13:

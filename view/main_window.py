@@ -161,6 +161,8 @@ class UiMainWindow(QMainWindow):
         self.parallel_until_perfect_start = QtWidgets.QPushButton(
             "循环并行一键全部刷题", parent=self.centralwidget)
         self.parallel_until_perfect_start.clicked.connect(self.start_parallel_until_perfect)
+        self.random_answer_start = QtWidgets.QPushButton("随机答题", parent=self.centralwidget)
+        self.random_answer_start.clicked.connect(self.start_random_answer)
         self.stop_task = QtWidgets.QPushButton(parent=self.centralwidget)
         self.stop_task.clicked.connect(self.stop_current_task)
         self.stop_task.setEnabled(False)
@@ -175,6 +177,7 @@ class UiMainWindow(QMainWindow):
         secondary_actions = QtWidgets.QHBoxLayout()
         secondary_actions.addWidget(self.parallel_all_start)
         secondary_actions.addWidget(self.parallel_until_perfect_start)
+        secondary_actions.addWidget(self.random_answer_start)
         secondary_actions.addWidget(self.stop_task)
         secondary_actions.addWidget(self.progress_toggle_button)
         secondary_actions.addStretch(1)
@@ -783,7 +786,17 @@ class UiMainWindow(QMainWindow):
         """并行重复执行所有未满分任务，直到全部达到100分"""
         self._start_batch(parallel=True, include_completed=True, repeat_until_perfect=True)
 
-    def _start_batch(self, parallel, include_completed=False, repeat_until_perfect=False):
+    def start_random_answer(self):
+        """随机作答，并重复执行低于100分的任务直到满分"""
+        self._start_batch(
+            parallel=True,
+            include_completed=True,
+            repeat_until_perfect=True,
+            random_answer_mode=True
+        )
+
+    def _start_batch(self, parallel, include_completed=False, repeat_until_perfect=False,
+                     random_answer_mode=False):
         try:
             if self.user_info.text() == "未获取":
                 self.update_output_info("请先登录后再使用一键刷题")
@@ -816,10 +829,13 @@ class UiMainWindow(QMainWindow):
                     pending_text += f"\n  · …等共 {len(pending)} 个"
             reply = QMessageBox.question(
                 self,
-                ("循环并行一键全部刷题" if repeat_until_perfect else
+                ("随机答题" if random_answer_mode else
+                 "循环并行一键全部刷题" if repeat_until_perfect else
                  "并行一键全部刷题" if include_completed else
                  "并行一键刷题" if parallel else "一键刷题"),
-                (f"将同时执行 {len(tasks)} 个任务，并循环重刷低于 100 分的任务，直到全部满分。"
+                (f"将对 {len(tasks)} 个任务随机作答，并循环重刷低于 100 分的任务，直到全部满分。"
+                 if random_answer_mode else
+                 f"将同时执行 {len(tasks)} 个任务，并循环重刷低于 100 分的任务，直到全部满分。"
                  if repeat_until_perfect else
                  f"将同时执行全部 {len(tasks)} 个可执行任务，包括进度已完成的任务。"
                  if include_completed else
@@ -827,7 +843,7 @@ class UiMainWindow(QMainWindow):
                 + (f"（已跳过 {skipped} 个已完成任务）" if skipped else "")
                 + pending_text
                 + ("\n并行请求可能增加服务端负载或触发限制。" if parallel else "")
-                + ("\n循环模式会持续运行，直到每个任务分数均达到 100；可随时点击“中止任务”。"
+                + ("\n循环模式会持续运行，直到每个任务分数均达到 100；随机作答不保证能够达到满分，可随时点击“中止任务”。"
                    if repeat_until_perfect else "")
                 + "\n任务开始后，主页面将无法操作，可点击“中止任务”按钮手动中止任务\n运行期间请勿关闭程序窗口",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -849,7 +865,8 @@ class UiMainWindow(QMainWindow):
                 batch_mode=True,
                 public_info=self.public_info,
                 parallel_mode=parallel,
-                repeat_until_perfect=repeat_until_perfect
+                repeat_until_perfect=repeat_until_perfect,
+                random_answer_mode=random_answer_mode
             )
             self.task_worker.task_finished.connect(self.on_task_finished)
             self.task_worker.task_score.connect(self.on_task_score)
@@ -858,7 +875,8 @@ class UiMainWindow(QMainWindow):
             self.task_worker.task_notice.connect(self.on_task_notice)
             self.task_worker.batch_finished.connect(self.on_batch_finished)
             self.task_worker.start()
-            mode = ("循环并行一键全部刷题" if repeat_until_perfect else
+            mode = ("随机答题" if random_answer_mode else
+                    "循环并行一键全部刷题" if repeat_until_perfect else
                     "并行一键全部刷题" if include_completed else
                     "并行一键刷题" if parallel else "一键刷题")
             self.update_output_info(f"开始{mode}：共 {len(tasks)} 个任务")
@@ -1274,6 +1292,7 @@ class UiMainWindow(QMainWindow):
         self.parallel_batch_start.setEnabled(enabled)
         self.parallel_all_start.setEnabled(enabled)
         self.parallel_until_perfect_start.setEnabled(enabled)
+        self.random_answer_start.setEnabled(enabled)
         self.menu.setEnabled(enabled)
         self.menu_2.setEnabled(enabled)
         self.stop_task.setEnabled(not enabled)

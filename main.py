@@ -22,7 +22,7 @@ from log.log import Log
 from publicInfo.publicInfo import PublicInfo
 from util.basic_util import extract_book_word, query_word_unit, check_task_window
 from util.handle_word_list import handle_word_result
-from api.update import get_update
+from api.update import get_update, is_newer_version
 from decryptencrypt.debase64 import debase64
 from view.main_window import UiMainWindow
 
@@ -37,7 +37,7 @@ class TaskWorker(QThread):
 
     def __init__(self, task_infos, batch_mode=False, public_info=None, parallel_mode=False,
                  isolated_sessions=False, progress_offset=0, progress_total=None,
-                 repeat_until_perfect=False):
+                 repeat_until_perfect=False, random_answer_mode=False):
         super().__init__()
         self.task_infos = task_infos
         self.batch_mode = batch_mode
@@ -47,6 +47,7 @@ class TaskWorker(QThread):
         self.progress_offset = progress_offset
         self.progress_total = progress_total
         self.repeat_until_perfect = repeat_until_perfect
+        self.random_answer_mode = random_answer_mode
         self._is_running = True
         self._stop_event = threading.Event()
         self.start_time = None
@@ -208,7 +209,8 @@ class TaskWorker(QThread):
                         public_info=copy.deepcopy(self.public_info),
                         isolated_sessions=True,
                         progress_offset=task_index - 1,
-                        progress_total=total
+                        progress_total=total,
+                        random_answer_mode=self.random_answer_mode
                     )
                     worker.task_finished.connect(self.task_finished.emit)
                     worker.task_score.connect(self.task_score.emit)
@@ -363,7 +365,7 @@ class TaskWorker(QThread):
                 jump_read(public_info)
                 self.emit_progress()
                 continue
-            option = answer(public_info, mode)
+            option = answer(public_info, mode, random_mode=self.random_answer_mode)
             if option is None:
                 public_info.topic_code = public_info.exam['topic_code']
                 public_info.skip_count += 1
@@ -423,7 +425,7 @@ class TaskWorker(QThread):
                 jump_read(public_info)
                 self.emit_progress()
                 continue
-            option = answer(public_info, mode)
+            option = answer(public_info, mode, random_mode=self.random_answer_mode)
             if option is None:
                 public_info.topic_code = public_info.exam['topic_code']
                 public_info.skip_count += 1
@@ -466,7 +468,8 @@ if __name__ == '__main__':
         def on_version_checked(latest_version):
             global update_dialog
             try:
-                if public_info.version < latest_version and public_info.know_version < latest_version:
+                if (is_newer_version(latest_version, public_info.version)
+                        and is_newer_version(latest_version, public_info.know_version)):
                     import view.update
                     update_dialog = view.update.Ui_Form(public_info, parent=ui)
                     update_dialog.exec()

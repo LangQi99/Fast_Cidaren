@@ -84,7 +84,7 @@ class Ui_Form(QDialog):
         self.reject()
 
     def go_update(self):
-        QtGui.QDesktopServices.openUrl(QtCore.QUrl('https://github.com/ularch/Easy_Cidaren/releases/latest'))
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl('https://github.com/LangQi99/Fast_Cidaren/releases/latest'))
         self.accept()
 
     def ignore(self):

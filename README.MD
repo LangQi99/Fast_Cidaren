@@ -6,8 +6,8 @@
 </div>
 <div align="center">
     <img src="https://img.shields.io/badge/condition-Stable-blue">
-    <img src="https://img.shields.io/github/v/release/ularch/Easy_Cidaren?color=green">
-    <img src="https://img.shields.io/github/downloads/ularch/Easy_Cidaren/total">
+    <img src="https://img.shields.io/github/v/release/LangQi99/Fast_Cidaren?color=green">
+    <img src="https://img.shields.io/github/downloads/LangQi99/Fast_Cidaren/total">
 </div>
 
 ## 从1.5.4版本后开始大量采用vibe coding
@@ -37,6 +37,11 @@
 ## 日志
 
 <details> <summary> <b>展开</b> </summary>
+
+**2026-12-06**
+
++ 新增“随机答题”按钮，循环重试未满分任务，可随时手动中止
++ 更新版本检查地址及版本号比较逻辑
 
 **2026-08-12**
 
@@ -126,7 +131,7 @@
 
 ### 直接使用软件
 
-1. 前往[release](https://github.com/ularch/Easy_Cidaren/releases/latest)下载最新版压缩包
+1. 前往[release](https://github.com/LangQi99/Fast_Cidaren/releases/latest)下载最新版压缩包
 2. 解压后双击Easy_Cidaren.exe运行程序
 3. 获取 token (两种方法任选其一):
 
@@ -157,7 +162,7 @@
 #### 首次使用
 
 1. 安装[python3.12](https://www.python.org/downloads/release/python-3123/)
-2. 前往[release](https://github.com/ularch/Easy_Cidaren/releases/latest)下载最新版压缩包
+2. 前往[release](https://github.com/LangQi99/Fast_Cidaren/releases/latest)下载最新版压缩包
 3. 解压下载到的最新版压缩包
 4. 双击运行程序文件夹中的 `点我配置环境.bat`运行`<br>`或手动运行
 

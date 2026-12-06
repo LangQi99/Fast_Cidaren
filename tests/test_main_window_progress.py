@@ -70,6 +70,7 @@ class MainWindowProgressTests(unittest.TestCase):
         self.assertTrue(self.window.task_list.isEnabled())
         self.assertFalse(self.window.parallel_all_start.isEnabled())
         self.assertFalse(self.window.parallel_until_perfect_start.isEnabled())
+        self.assertFalse(self.window.random_answer_start.isEnabled())
         self.assertTrue(self.window.stop_task.isEnabled())
 
         self.window._prepare_task_progress([{"task_name": "循环课"}], parallel=True)

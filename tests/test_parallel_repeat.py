@@ -44,6 +44,31 @@ class ParallelRepeatTests(unittest.TestCase):
 
         self.assertEqual(calls_by_task, {1: 0, 2: 2})
 
+    def test_random_answer_mode_is_passed_to_each_retry_worker(self):
+        worker_modes = []
+        public_info = SimpleNamespace(task_id=None)
+
+        def complete_test(worker, task):
+            worker_modes.append(worker.random_answer_mode)
+            worker.public_info.task_id = task["task_id"]
+
+        worker = main.TaskWorker(
+            [{"task_id": 1, "task_name": "随机任务", "score": 95}],
+            batch_mode=True,
+            public_info=public_info,
+            parallel_mode=True,
+            repeat_until_perfect=True,
+            random_answer_mode=True,
+        )
+
+        with patch.object(main.TaskWorker, "complete_test", complete_test), \
+                patch.object(main, "get_task_score", return_value=100), \
+                patch.object(main, "main", SimpleNamespace(logger=Log("random-repeat-test").logger),
+                             create=True):
+            worker._run_parallel()
+
+        self.assertEqual(worker_modes, [True])
+
 
 if __name__ == "__main__":
     unittest.main()
