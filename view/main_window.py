@@ -833,7 +833,8 @@ class UiMainWindow(QMainWindow):
                  "循环并行一键全部刷题" if repeat_until_perfect else
                  "并行一键全部刷题" if include_completed else
                  "并行一键刷题" if parallel else "一键刷题"),
-                (f"将对 {len(tasks)} 个任务随机作答，并循环重刷低于 100 分的任务，直到全部满分。"
+                (f"将对 {len(tasks)} 个任务随机作答；练习任务每轮只勾选词库中低于 10 分的单词，"
+                 "并循环重刷低于 100 分的任务。"
                  if random_answer_mode else
                  f"将同时执行 {len(tasks)} 个任务，并循环重刷低于 100 分的任务，直到全部满分。"
                  if repeat_until_perfect else

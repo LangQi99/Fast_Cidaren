@@ -175,6 +175,88 @@ def select_all_word(word_info, task_id: int, ) -> None:
     handle_response(rsp)
 
 
+def get_chose_word_list(task_id: int):
+    """Fetch class-practice words and their scores for a task."""
+    timestamp = create_timestamp()
+    params = {
+        'task_id': task_id,
+        'task_type': 1,
+        'timestamp': timestamp,
+        'version': '2.6.1.231204',
+        'app_type': 1,
+    }
+    url = f'{PublicInfo.task_type}/ChoseWordList'
+    rsp = check_jv_and_retry_get(
+        requests.get_session('class_task_request').get,
+        basic_url + url,
+        params=params
+    )
+    handle_response(rsp)
+    response_data = rsp.json()
+    data = response_data.get('data')
+    if isinstance(data, str):
+        data = debase64(data, response_data.get('jv'))
+    word_list = data if isinstance(data, list) else (
+        data.get('word_list') if isinstance(data, dict) else None
+    )
+    if not isinstance(word_list, list):
+        raise ValueError('错题选词列表响应中缺少 word_list')
+    return word_list
+
+
+def select_unmastered_words(public_info, task_id: int, max_score=10) -> int:
+    """Select only class-practice words whose per-word score is below the maximum."""
+    word_list = get_chose_word_list(task_id)
+    timestamp = create_timestamp()
+    word_map = {}
+    selected_count = 0
+    for item in word_list:
+        if not isinstance(item, dict):
+            raise ValueError('错题选词列表包含无效词条')
+        try:
+            score = float(item.get('score') or 0)
+        except (TypeError, ValueError) as e:
+            raise ValueError(f"词条 {item.get('word', '?')} 的得分无效") from e
+        if score >= max_score:
+            continue
+        word = item.get('word')
+        course_id = item.get('course_id') or public_info.course_id
+        list_id = item.get('list_id') or public_info.now_unit
+        if not word or not course_id or not list_id:
+            raise ValueError(f"未满分词条缺少课程、单元或单词信息: {item}")
+        word_map.setdefault(f'{course_id}:{list_id}', []).append(word)
+        selected_count += 1
+
+    if not selected_count:
+        api.logger.info(f"任务 {task_id} 没有未满分词条，跳过本轮")
+        return 0
+
+    api.logger.info(f"任务 {task_id} 仅勾选 {selected_count} 个未满分词条")
+    word_map_json = json.dumps(word_map, separators=(',', ':'))
+    source_str = (
+        f'chose_err_item=1&reset_chose_words=1&task_id={task_id}&timestamp={timestamp}'
+        f'&version=2.6.1.231204&word_map={word_map_json}'
+        'ajfajfamsnfaflfasakljdlalkflak'
+    )
+    data = {
+        'task_id': task_id,
+        'word_map': word_map,
+        'chose_err_item': 1,
+        'reset_chose_words': 1,
+        'timestamp': timestamp,
+        'version': '2.6.1.231204',
+        'sign': encrypt_md5(source_str),
+        'app_type': 1,
+    }
+    rsp = check_jv_and_retry_post(
+        requests.get_session('rqs3_session').post,
+        basic_url + f'{PublicInfo.task_type}/SubmitChoseWord',
+        data=json.dumps(data)
+    )
+    handle_response(rsp)
+    return selected_count
+
+
 # class task
 # 获取所有班级任务
 def get_class_task(public_info, page_count: int):

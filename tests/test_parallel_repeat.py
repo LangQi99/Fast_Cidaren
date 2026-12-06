@@ -69,6 +69,35 @@ class ParallelRepeatTests(unittest.TestCase):
 
         self.assertEqual(worker_modes, [True])
 
+    def test_random_retry_stops_when_no_unmastered_words_remain(self):
+        complete_calls = []
+        public_info = SimpleNamespace(task_id=None)
+        task = {"task_id": 1, "task_name": "没有错词", "score": 99}
+        worker = main.TaskWorker(
+            [task],
+            batch_mode=True,
+            public_info=public_info,
+            parallel_mode=True,
+            repeat_until_perfect=True,
+            random_answer_mode=True,
+        )
+        summaries = []
+        worker.batch_finished.connect(summaries.append)
+
+        def complete_test(child, task_info):
+            complete_calls.append(task_info["task_id"])
+            child.public_info.task_id = task_info["task_id"]
+            child.no_wrong_words = True
+
+        with patch.object(main.TaskWorker, "complete_test", complete_test), \
+                patch.object(main, "get_task_score", return_value=99), \
+                patch.object(main, "main", SimpleNamespace(logger=Log("no-wrong-words-test").logger),
+                             create=True):
+            worker._run_parallel()
+
+        self.assertEqual(complete_calls, [1])
+        self.assertIn("没有未满分词条可选", summaries[0])
+
 
 if __name__ == "__main__":
     unittest.main()

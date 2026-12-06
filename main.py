@@ -17,7 +17,10 @@ from PyQt6.QtWidgets import QApplication
 from answer_questions.answer_questions import *
 from api.basic_api import get_all_unit, get_unit_words, get_book_all_words
 import api.request_header as request_sessions
-from api.main_api import get_exam, select_all_word, skip_exam, get_task_score, SecurityVerifyError, TaskNotEffectiveError
+from api.main_api import (
+    get_exam, select_all_word, select_unmastered_words, skip_exam, get_task_score,
+    SecurityVerifyError, TaskNotEffectiveError
+)
 from log.log import Log
 from publicInfo.publicInfo import PublicInfo
 from util.basic_util import extract_book_word, query_word_unit, check_task_window
@@ -48,6 +51,7 @@ class TaskWorker(QThread):
         self.progress_total = progress_total
         self.repeat_until_perfect = repeat_until_perfect
         self.random_answer_mode = random_answer_mode
+        self.no_wrong_words = False
         self._is_running = True
         self._stop_event = threading.Event()
         self.start_time = None
@@ -176,17 +180,32 @@ class TaskWorker(QThread):
             for task in self.task_infos
         }
         cycle = 0
+        exhausted_tasks = set()
         while self._is_running:
             cycle += 1
             cycle_tasks = self.task_infos
             if self.repeat_until_perfect:
                 cycle_tasks = [
                     task for task in self.task_infos
-                    if (scores.get(str(task.get('task_id', task.get('task_name')))) is None
-                        or scores[str(task.get('task_id', task.get('task_name')))] < 100)
+                    if (str(task.get('task_id', task.get('task_name'))) not in exhausted_tasks
+                        and (scores.get(str(task.get('task_id', task.get('task_name')))) is None
+                             or scores[str(task.get('task_id', task.get('task_name')))] < 100))
                 ]
                 if not cycle_tasks:
-                    summary = f"循环并行一键全部刷题完成：全部 {total} 个任务均已达到 100 分"
+                    unfinished = [
+                        task.get('task_name', '未知任务')
+                        for task in self.task_infos
+                        if (scores.get(str(task.get('task_id', task.get('task_name')))) is None
+                            or scores[str(task.get('task_id', task.get('task_name')))] < 100)
+                    ]
+                    if unfinished and self.random_answer_mode:
+                        summary = (
+                            f"随机答题结束：{len(unfinished)} 个任务仍未满 100 分，"
+                            "但已没有未满分词条可选："
+                            + "、".join(unfinished)
+                        )
+                    else:
+                        summary = f"循环并行一键全部刷题完成：全部 {total} 个任务均已达到 100 分"
                     self.batch_finished.emit(summary)
                     return
 
@@ -235,6 +254,8 @@ class TaskWorker(QThread):
                         main.logger.error(f"任务 {task_key} 并行执行失败: {e}", exc_info=True)
                     if task_key in worker.task_scores:
                         scores[task_key] = worker.task_scores[task_key]
+                    if worker.no_wrong_words:
+                        exhausted_tasks.add(task_key)
                     self.success_count += worker.success_count
                     self.failed_tasks.extend(
                         name for name in worker.failed_tasks if name not in self.failed_tasks)
@@ -399,7 +420,14 @@ class TaskWorker(QThread):
                             public_info.get_word_list_result = decoded
                 except Exception as e:
                     main.logger.error(f"解析 get_word_list_result 失败: {e}", exc_info=True)
-        if (progress < 2 and exist_little_task != 1) or exist_little_task == 2:
+        if self.random_answer_mode:
+            selected_count = select_unmastered_words(public_info, public_info.task_id)
+            if not selected_count:
+                self.no_wrong_words = True
+                self.task_notice.emit(
+                    f"[{self.current_index}/{self.current_total}] {self.current_task_name} 没有未满分词条，跳过本轮")
+                return
+        elif (progress < 2 and exist_little_task != 1) or exist_little_task == 2:
             try:
                 select_all_word({f"{public_info.course_id}:{unit}": public_info.word_list}, public_info.task_id)
             except (TaskNotEffectiveError, SecurityVerifyError):
