@@ -1,187 +1,274 @@
 <div align="center">
-<img src="assets/icon.ico">
-    <h1>Easy_Cidaren</h1>
-    <h4>Cidaren_Automatic_Answer</h4>
-<p>词达人自动刷题|自动过班级任务、自学任务|<a href="https://github.com/github123666/cidaren">github123666/cidaren</a>魔改项目</p>
+  <img src="assets/icon.ico" alt="Fast_Cidaren" width="96">
+
+  <h1>Fast_Cidaren</h1>
+
+  <p><strong>一个面向词达人任务的桌面端自动化与进度管理工具</strong></p>
+
+  <p>
+    基于 Python 和 PyQt6 构建，支持任务管理、答题执行、实时进度、并行任务和本地缓存。
+  </p>
+
+  <p>
+    <a href="https://github.com/LangQi99/Fast_Cidaren/releases/latest">
+      <img src="https://img.shields.io/github/v/release/LangQi99/Fast_Cidaren?sort=semver&style=for-the-badge&label=RELEASE&color=brightgreen" alt="Latest Release">
+    </a>
+    <a href="https://github.com/LangQi99/Fast_Cidaren/actions/workflows/release.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/LangQi99/Fast_Cidaren/release.yml?style=for-the-badge&label=BUILD" alt="Build Status">
+    </a>
+    <a href="LICENSE">
+      <img src="https://img.shields.io/github/license/LangQi99/Fast_Cidaren?style=for-the-badge&color=blue" alt="License">
+    </a>
+  </p>
+
+  <p>
+    <a href="#-快速开始">快速开始</a>
+    · <a href="#-功能特性">功能特性</a>
+    · <a href="#-下载使用">下载使用</a>
+    · <a href="#-开发">开发</a>
+    · <a href="#-参与贡献">参与贡献</a>
+  </p>
 </div>
+
+<br>
+
 <div align="center">
-    <img src="https://img.shields.io/badge/condition-Stable-blue">
-    <img src="https://img.shields.io/github/v/release/LangQi99/Fast_Cidaren?color=green">
-    <img src="https://img.shields.io/github/downloads/LangQi99/Fast_Cidaren/total">
+  <img src="assets/img.png" alt="Fast_Cidaren Token 获取界面" width="760">
 </div>
 
-## 从1.5.4版本后开始大量采用vibe coding
+> [!IMPORTANT]
+> 本项目仅用于个人学习、接口研究、项目测试和技术交流。请遵守所在地法律、平台规则及账号使用条款。不要用于商业倒卖、公开滥用或违反平台规定的场景。
 
-- 因为倒卖太多了，导致本脚本的滥用，外加官方封堵此类型脚本，本项目决定从1.5.0版本开始不再开源，但依旧免费发布
-- 从1.5.4版本后，本项目开始大量采用vibe coding，并且再次开源
-- 请勿宣传本软件，请勿滥用本软件，低调使用，且用且珍惜，切记，此类型脚本官方可以很轻松的封堵！！
-- 本脚本仅供个人学习使用，请勿用于商业用途
-- 有问题请前往[讨论区](https://github.com/ularch/Easy_Cidaren/discussions)，发现bug请提交[Issue](https://github.com/ularch/Easy_Cidaren/issues)（请使用模板格式提交，上传完整log日志，否则不予处理）
+## ✨ 功能特性
 
-## 功能简介
+- **多任务模式**：支持学习任务、测试任务和已完成任务重刷。
+- **灵活执行**：提供单任务、顺序批量、并行批量和循环重刷。
+- **实时进度**：显示任务进度、答题数量、正确数、错误数、跳过数和任务得分。
+- **随机答题**：提供随机答题策略，并优先处理未满分词条。
+- **本地缓存**：保存答案库、词表池和任务相关数据，减少重复请求。
+- **会话隔离**：任务执行可使用独立请求会话，提高流程稳定性。
+- **手动中止**：批量任务运行期间可安全停止当前工作线程。
+- **Token 工具**：内置图形化获取入口及命令行代理工具。
+- **自动更新**：启动后可检查 GitHub Releases 中的新版本。
+- **跨平台发布**：通过 GitHub Actions 自动构建 Windows x64 和 macOS arm64 包。
 
-`词达人自动过学习任务,测试任务`
+## 🖥️ 下载使用
 
-- 自动过**学习任务**
-- 自动过**测试任务**
-- 暂不支持词达人官方VIP课程（可能会有问题）
-- 随时可能失效,**且用且珍惜**
-- 可手动选择指定任务
-- 支持已完成的任务重刷
-- **得分95+**（异常情况、自建任务可能80+）
+前往 [Releases](https://github.com/LangQi99/Fast_Cidaren/releases/latest) 下载最新版本：
 
+| 平台 | 文件 | 架构 |
+| --- | --- | --- |
+| Windows | `Easy_Cidaren-Windows-x64.zip` | x64 |
+| macOS | `Easy_Cidaren-macOS-arm64.zip` | arm64 |
 
-## 唯一用户社区
-[telegram](https://t.me/+GJXB2dFp0BQ1NjU1)
+解压后运行：
 
-## 日志
+- Windows：双击 `Easy_Cidaren.exe`
+- macOS：打开 `Easy_Cidaren.app`
 
-<details> <summary> <b>展开</b> </summary>
-
-**2026-12-06**
-
-+ 新增“随机答题”按钮，循环重试未满分任务，可随时手动中止
-+ 随机重试练习任务时只选择单词分数低于 10 分的词条；无未满分词条时停止重复
-+ 更新版本检查地址及版本号比较逻辑
-
-**2026-08-12**
-
-+ 添加答题进度显示功能，主界面实时显示已完成/总题数
-
-**2026-07-27**
-
-+ 重构主程序结构并优化base64解码功能
-
-**2026-05-18**
-
-+ 添加内置Token获取功能并完善日志系统
-
-**2026-03-29**
-
-+ 添加获取token子菜单功能
-
-**2025-12-09**
-
-+ 添加关于页面和设备ID显示功能，支持一键复制
-
-**2025-12-08**
-
-+ 新增任务执行状态上报与任务分数上传功能
-+ 优化任务执行逻辑与UI控制
-
-**2025-11-24**
-
-+ 改进API错误处理和日志记录，增加文件日志记录器
-
-**2025-11-22**
-
-+ 修正base64解码异常处理逻辑，调整3_1024等异常jv的处理方式
-
-**2025-11-13**
-
-+ 修复base64解码异常处理逻辑并更新混淆索引
-+ 优化更新检测逻辑
-
-**2025-11-02**
-
-+ 统一API错误处理并优化日志记录
-+ 
-**2025-10-27**
-
-+ 修复学习任务运行报错的相关问题
-
-**2025-10-27**
-
-+ 发布v1.3.0版本
-
-**2025-03-12**
-
-+ 添加自动检测更新功能
-
-**2024-12-23**
-
-+ 修复“英译汉”题型报错
-
-**2024-09-06**
-
-+ 修复自建自学任务的已知问题
-
-**2024-05-02**
-
-+ 更新GUI
-
-**2023-04-26**
-
-+ 在原项目的基础上添加了手动选择章节功能
-+ 将token等设置从config文件改为了在控制台输入
-
-</details>
-
-## 声明
-
-+ 原项目[github123666/cidaren](https://github.com/github123666/cidaren)
-+ 仅供学习参考，**严禁盗卖盈利！** 使用后果由使用者承担
-+ 请勿在任何平台公开发布本项目
-
-### **侵权或有疑问请联系**
-
-+ 邮箱：cdr@ularch.top
-+ Telegram：[harold_lach_lei](https://t.me/Harold_Lach_Lei)
-
-## 快速上手
-
-### 直接使用软件
-
-1. 前往[release](https://github.com/LangQi99/Fast_Cidaren/releases/latest)下载最新版压缩包
-2. 解压后双击Easy_Cidaren.exe运行程序
-3. 获取 token (两种方法任选其一):
-
-**方法一：使用内置 token 获取工具（推荐）**
-- **现在使用可能会提示您的时钟快了，请自行百度抓包**
-- 在弹出的图形界面中点击 `帮助`->`获取token`打开token获取软件（软件来源网络，侵权请联系）**全程不要关闭黑色cmd窗口**
-- 将 `词达人token获取.exe`软件置于后台，打开电脑端微信，登录并进入微信公众号 `词达人`->`学生端`，随便点击几个页面
-- 返回 `词达人token获取.exe`，复制软件中显示的内容（token）
-  `<br>`词达人更新后，软件获取到的内容中第一行为词达人token，
-  `新版本已修复，可直复制进脚本，若出错可手动复制尝试`
-  ![img.png](assets/img.png)
-- 返回图形界面，将token粘贴进 `用户token`栏，点击登录
-- 使用期间除获取token外，任何设备**不要登录词达人**，否则会刷新token
-
-**方法二：命令行获取（macOS用户可选择这个）**
+macOS 首次运行若被系统拦截，可在应用目录执行：
 
 ```bash
-   cd "get token/fetch_token"
-   python main.py
+xattr -dr com.apple.quarantine Easy_Cidaren.app
 ```
 
-- 将链接[https://app.vocabgo.com/student/]()复制到任意微信聊天框中并发送
-- 点击链接以使用微信浏览器打开
-- Token 会保存在 `./get token/fetch_token/token.txt` 文件中，手动粘贴到输入框
+然后在“系统设置 → 隔离与隐私与安全性”中允许打开。
 
-### 本地python运行
+## 🚀 快速开始
 
-#### 首次使用
+1. 启动应用并获取 Token。
+2. 登录后刷新任务列表。
+3. 切换到“学习任务”或“测试任务”。
+4. 在列表中选择目标任务。
+5. 根据需求选择执行模式。
+6. 任务运行期间可随时点击“中止任务”。
 
-1. 安装[python3.12](https://www.python.org/downloads/release/python-3123/)
-2. 前往[release](https://github.com/LangQi99/Fast_Cidaren/releases/latest)下载最新版压缩包
-3. 解压下载到的最新版压缩包
-4. 双击运行程序文件夹中的 `点我配置环境.bat`运行`<br>`或手动运行
+### 可用执行模式
 
+| 按钮 | 功能 |
+| --- | --- |
+| 开始任务 | 执行当前选中的任务 |
+| 一键刷题 | 顺序执行未完成任务 |
+| 并行一键刷题 | 并行执行未完成任务 |
+| 并行一键全部刷题 | 重刷全部可执行任务 |
+| 循环并行一键全部刷题 | 循环重刷低于 100 分的任务 |
+| 随机答题 | 使用随机策略循环处理未满分任务 |
+| 中止任务 | 安全停止当前任务批次 |
+
+并行与循环模式会增加请求频率。请低频使用，并遵守平台限制。
+
+## 🔑 获取 Token
+
+应用提供两种获取方式。
+
+### 图形化工具
+
+1. 在主界面点击“获取 Token”，或打开 `帮助 → 获取 Token`。
+2. 保持弹出的命令行窗口运行。
+3. 在电脑端微信中登录词达人学生端并打开几个页面。
+4. 从获取工具复制显示的 Token。
+5. 填入主界面的用户 Token 输入框并登录。
+
+### 命令行工具
+
+```bash
+cd "get token/fetch_token"
+python main.py
 ```
-pip install -r requirements.txt
+
+工具会将 Token 写入：
+
+```text
+get token/fetch_token/token.txt
 ```
 
-#### 后续使用
+运行期间请不要关闭主程序窗口或在其他设备上频繁登录同一账号，以免当前 Token 被刷新或失效。
 
-1. 双击运行 `点我运行.exe`弹出cmd页面
-2. 运行过程中全程不要关闭cmd（黑色页面）
-3. 后续与使用软件相同
+## ⚙️ 配置
 
-## 支持项目
-**[请我喝杯奶茶☕️](https://afdian.com/a/ularch)**
+主要配置位于 `config/config.json`：
 
-<div align="center">
-🌟 请点点右上角的 Star，多多支持本项目开发~
-</div>
+| 配置项 | 默认用途 |
+| --- | --- |
+| `min_time` / `max_time` | 普通答题间隔，单位为秒 |
+| `spend_min_time` / `spend_max_time` | 阅读或等待时间区间 |
+| `br_choices` | 压缩请求配置 |
+| `accept_encoding` | HTTP 请求的 Accept-Encoding |
+| `play_music` | 任务提示音 |
+| `self_learn_lib` | 保存自学习答案库 |
+| `self_learn_pool` | 持久化词表池 |
 
-[![Stargazers over time](https://starchart.cc/ularch/Easy_Cidaren.svg?variant=adaptive)](https://starchart.cc/ularch/Easy_Cidaren)
+运行日志位于 `log/logs/`，本地缓存位于 `config/`。
+
+## 🏗️ 项目结构
+
+```text
+Fast_Cidaren/
+├── api/                 # 登录、任务、题目与更新接口
+├── answer_questions/    # 答题执行逻辑
+├── assets/              # 图标、图片和提示音
+├── config/              # 配置、答案库和词表池
+├── decryptencrypt/      # 数据编码与加密处理
+├── en_core_web_sm/      # spaCy 中文语言模型资源
+├── get token/           # 内置及命令行 Token 获取工具
+├── log/                 # 日志实现
+├── publicInfo/          # 公共运行状态
+├── tests/               # 单元测试
+├── util/                # 词表、缓存与通用工具
+├── view/                # PyQt6 桌面界面
+└── main.py              # 程序入口
+```
+
+## 🛠️ 开发
+
+环境要求：
+
+- Python 3.12
+- Windows 或 macOS
+
+```bash
+git clone https://github.com/LangQi99/Fast_Cidaren.git
+cd Fast_Cidaren
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Windows 可直接使用：
+
+1. 双击 `点我配置环境.bat`
+2. 双击 `点我运行.bat`
+
+macOS 可直接运行：
+
+```bash
+./点我运行_mac.command
+```
+
+### 运行测试
+
+```bash
+python -m unittest discover -s tests -p "test_*.py"
+```
+
+### 本地构建
+
+Windows：
+
+```powershell
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onedir --windowed `
+  --name Easy_Cidaren --icon assets/icon.ico `
+  --collect-all spacy --collect-all mitmproxy `
+  --add-data "assets;assets" `
+  --add-data "config;config" `
+  --add-data "en_core_web_sm;en_core_web_sm" `
+  --add-data "get token;get token" `
+  main.py
+```
+
+macOS：
+
+```bash
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --onedir --windowed \
+  --name Easy_Cidaren \
+  --collect-all spacy --collect-all mitmproxy \
+  --add-data "assets:assets" \
+  --add-data "config:config" \
+  --add-data "en_core_web_sm:en_core_web_sm" \
+  --add-data "get token/fetch_token:get token/fetch_token" \
+  main.py
+```
+
+## 📦 自动发布
+
+仓库中的 [release workflow](.github/workflows/release.yml) 会在以下任一情况下运行：
+
+- 推送以 `v` 开头的标签
+- 在 GitHub Actions 中手动触发 `Build and Release`
+
+工作流会构建 Windows 与 macOS 程序，上传压缩包，并生成 GitHub Release。
+
+发布新版本：
+
+```bash
+git tag v1.6.7
+git push origin v1.6.7
+```
+
+## 📚 技术栈
+
+- [PyQt6](https://www.riverbankcomputing.com/software/pyqt/)：桌面界面
+- [Requests](https://requests.readthedocs.io/)：HTTP 请求
+- [spaCy](https://spacy.io/)：词形与文本处理
+- [mitmproxy](https://mitmproxy.org/)：Token 获取代理
+- [Brotli](https://github.com/google/brotli)：HTTP 内容解压
+- [PyInstaller](https://pyinstaller.org/)：跨平台应用打包
+
+## 🤝 参与贡献
+
+欢迎提交 Issue、Bug 修复和功能改进。
+
+提交问题时请附上：
+
+- 操作系统及版本
+- 应用版本或源码提交号
+- 完整复现步骤
+- 去除 Token 和个人信息后的日志
+
+提交 Pull Request 前，请确保：
+
+- 改动范围明确且可复现
+- 没有引入个人凭据或运行时缓存
+- 新功能至少包含对应测试
+- 已通过相关测试或最小验证
+
+## ⚖️ 免责声明
+
+本项目按开源形式提供，不保证长期可用、数据完整或业务兼容性。使用者需自行承担账号、数据、封禁及合规风险。
+
+项目维护者不对使用本项目造成的直接或间接损失负责。
+
+## 📄 许可证
+
+本项目基于 [GNU GPL v3](LICENSE) 开源。
